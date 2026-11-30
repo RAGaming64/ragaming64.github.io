@@ -58,13 +58,20 @@ logoutButton?.addEventListener('click', async () => {
 
 async function refreshAccount() {
   const { data: { user } } = await supabaseClient.auth.getUser();
+
+  const accountCards = document.querySelector('#account .cards');
+  const memberPanel = document.getElementById('member-panel');
+
   if (user) {
     showStatus('Signed in as ' + (user.user_metadata?.display_name || user.email));
-    if (logoutButton) logoutButton.hidden = false;
-  } else if (logoutButton) {
-    logoutButton.hidden = true;
+
+    if (accountCards) accountCards.hidden = true;
+    if (memberPanel) memberPanel.hidden = false;
+  } else {
+    if (accountCards) accountCards.hidden = false;
+    if (memberPanel) memberPanel.hidden = true;
   }
-}
+                                           }
 
 supabaseClient.auth.onAuthStateChange((_event, _session) => {
   refreshAccount();
