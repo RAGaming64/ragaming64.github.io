@@ -55,7 +55,51 @@ logoutButton?.addEventListener('click', async () => {
   showStatus(error ? error.message : 'You have signed out.');
   await refreshAccount();
 });
+const profileForm = document.getElementById('member-profile-form');
+const profileStatus = document.getElementById('profile-status');
 
+profileForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    profileStatus.textContent = 'Please sign in first.';
+    return;
+  }
+
+  profileStatus.textContent = 'Saving your profile...';
+
+  const profile = {
+    id: user.id,
+    display_name: document.getElementById('profile-display-name').value.trim(),
+    fortnite_gamertag: document.getElementById('profile-fortnite').value.trim(),
+    apex_gamertag: document.getElementById('profile-apex').value.trim(),
+    rocket_league_gamertag: document.getElementById('profile-rocket-league').value.trim()
+  };
+
+  const { error } = await supabaseClient
+    .from('member_profiles')
+    .upsert(profile, { onConflict: 'id' });
+
+  profileStatus.textContent = error
+    ? 'Error saving profile: ' + error.message
+    : 'Profile saved successfully!';
+});
+async function loadProfile(userId) {
+  const { data, error } = await supabaseClient
+    .from('member_profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  document.getElementById('profile-display-name').value = data.display_name || '';
+  document.getElementById('profile-fortnite').value = data.fortnite_gamertag || '';
+  document.getElementById('profile-apex').value = data.apex_gamertag || '';
+  document.getElementById('profile-rocket-league').value = data.rocket_league_gamertag || '';
+         }
 async function refreshAccount() {
   const { data: { user } } = await supabaseClient.auth.getUser();
 
@@ -64,7 +108,7 @@ async function refreshAccount() {
 
   if (user) {
     showStatus('Signed in as ' + (user.user_metadata?.display_name || user.email));
-
+await loadProfile(user.id);
     if (accountCards) accountCards.style.display = 'none';
     if (memberPanel) memberPanel.hidden = false;
   } else {
