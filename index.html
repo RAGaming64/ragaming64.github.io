@@ -50,7 +50,22 @@ button[hidden]{display:none}
   <article>
     <h3>Welcome to RA/BELA Community!</h3>
     <p id="account-status" class="muted" aria-live="polite"></p>
-    <p>Your account is signed in. Membership features will be added here next.</p>
+    <form id="member-profile-form">
+  <label for="profile-display-name">Display name</label><br>
+  <input id="profile-display-name" name="display_name" type="text" maxlength="80" required><br><br>
+
+  <label for="profile-fortnite">Fortnite Gamertag</label><br>
+  <input id="profile-fortnite" name="fortnite_gamertag" type="text" maxlength="80"><br><br>
+
+  <label for="profile-apex">Apex Legends Gamertag</label><br>
+  <input id="profile-apex" name="apex_gamertag" type="text" maxlength="80"><br><br>
+
+  <label for="profile-rocket-league">Rocket League Gamertag</label><br>
+  <input id="profile-rocket-league" name="rocket_league_gamertag" type="text" maxlength="80"><br><br>
+
+  <button class="button" type="submit">Save profile</button>
+  <p id="profile-status" class="muted" aria-live="polite"></p>
+    </form>
     <button id="logout-button" class="button" type="button">Sign out</button>
   </article>
 </div>
